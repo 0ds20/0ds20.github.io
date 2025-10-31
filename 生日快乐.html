@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8" />
+<title>温馨提示</title>
+<style>
+  html, body { height: 100%; }
+  body {
+    margin:0; overflow:hidden;
+    background: linear-gradient(135deg, #fff3f3 0%, #ffe2d2 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    font-family: "微软雅黑", system-ui, -apple-system;
+  }
+  .tip {
+    position: fixed; z-index: 9999; padding: 8px 14px; border-radius: 10px;
+    font-size: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.15); user-select: none;
+    animation: fadein .2s ease-out;
+  }
+  .final-tip {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 10000; font-size: 42px; padding: 18px 28px; border-radius: 14px;
+    background: #ffe8f0; color: #c2185b; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    font-weight: 700; letter-spacing: 2px; text-align: center;
+    animation: fadein .35s ease-out;
+  }
+  @keyframes fadein { from { opacity: 0; transform: scale(.96);} to { opacity: 1; transform: scale(1);} }
+</style>
+<body>
+<script>
+  const tips = [
+  '多喝水哦~', '保持微笑呀', '每天都要元气满满',
+    '记得吃水果', '保持好心情', '好好爱自己',
+    '我想你了', '梦想成真', '期待下一次见面', '金榜题名',
+    '顺顺利利', '早点休息', '愿所有烦恼都消失',
+    '别熬夜', '今天过得开心嘛', '天冷了，多穿衣服',
+    '你是最棒的', '一切都会好起来的', '记得按时吃饭',
+    '今天也要加油呀', '相信自己可以的', '累了就休息一下',
+    '阳光总在风雨后', '保持内心的平静', '珍惜当下时光',
+    '感恩遇见你', '世界因你而美好', '做自己的太阳',
+    '小小的幸福也很珍贵', '让心灵去旅行', '微笑是最好的礼物',
+    '每一天都是新的开始', '勇敢做自己', '温暖他人也温暖自己',
+    '静待花开', '心向阳光', '简单的快乐最难得',
+    '给生活比个耶', '慢慢来，比较快', '一切都是最好的安排',
+    '愿你被温柔以待', '心中有光，脚下有路', '不负时光不负己',
+    '小小的进步也值得庆祝', '让快乐简单一点', '与世界温暖相拥',
+    '今天也要好好爱自己', '愿美好如期而至', '保持热爱奔赴山海',
+    '你值得所有美好', '慢慢沉淀静静成长', '给心灵放个假',
+    '生活可爱万物明朗', '保持好奇保持期待', '温柔半两从容一生',
+    '遇见更好的自己', '简单生活快乐自在', '愿岁月温柔待你',
+    '每一天都值得珍惜', '心怀希望所向披靡', '小小的确幸大大的幸福',
+    '保持善良保持可爱', '时光不语静待花开', '愿所有的努力都有回报',
+    '今天也是美好的一天', '让心灵充满阳光', '简单的日子泛着光',
+    '愿你眼中有星辰大海', '保持初心方得始终', '生活很美你也很美',
+    '愿快乐常伴你左右', '保持微笑温暖前行', '一切都是刚刚好',
+    '今天也要闪闪发光', '愿幸福围绕着你', '保持真诚保持热爱',
+    '小小的日常大大的幸福', '愿你被世界温柔相待', '保持乐观心态',
+    '每一天都充满希望', '愿美好与你环环相扣', '保持童真保持快乐',
+    '生活需要一点甜', '愿你永远保持微笑', '保持简单保持真实',
+    '今天也要开心呀', '愿所有的等待都值得', '保持热情保持期待'
+  ];
+  const colors = [
+    'lightpink','skyblue','lightgreen','lavender','lightyellow',
+    'plum','coral','bisque','aquamarine','mistyrose',
+    'honeydew','lavenderblush','oldlace'
+  ];
+
+  // 每条只显示一次（随机顺序），显示完停止；保留所有已显示元素
+  const queue = tips.slice().sort(()=>Math.random()-0.5);
+  const width = () => window.innerWidth;
+  const height = () => window.innerHeight;
+  const placedRects = [];
+  const GAP = 10; // 元素之间的最小间隔（像素）
+
+  function intersects(r1, r2) {
+    return !(
+      r1.x + r1.w + GAP <= r2.x ||
+      r2.x + r2.w + GAP <= r1.x ||
+      r1.y + r1.h + GAP <= r2.y ||
+      r2.y + r2.h + GAP <= r1.y
+    );
+  }
+
+  function findNonOverlappingPosition(w, h) {
+    const maxX = Math.max(1, width() - w - 10);
+    const maxY = Math.max(1, height() - h - 10);
+
+    // 先尝试若干次随机点
+    for (let i = 0; i < 240; i++) {
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+      const candidate = { x, y, w, h };
+      if (!placedRects.some(r => intersects(candidate, r))) return { x, y };
+    }
+
+    // 退而求其次：做一次粗网格扫描，尽量找到不重叠位置
+    const step = Math.max(20, Math.min(w, h));
+    for (let gy = 0; gy <= maxY; gy += step) {
+      for (let gx = 0; gx <= maxX; gx += step) {
+        const candidate = { x: gx, y: gy, w, h };
+        if (!placedRects.some(r => intersects(candidate, r))) return { x: gx, y: gy };
+      }
+    }
+
+    // 实在找不到，随机放置一个位置（可能有重叠）
+    return { x: Math.floor(Math.random() * maxX), y: Math.floor(Math.random() * maxY) };
+  }
+
+  function showFinal() {
+    const final = document.createElement('div');
+    final.className = 'final-tip';
+    final.textContent = '小玕玕生日快乐';
+    document.body.appendChild(final);
+  }
+
+  function spawn() {
+    if (queue.length === 0) { // 全部显示完毕，显示最终祝福
+      showFinal();
+      return;
+    }
+    const msg = queue.shift();
+
+    const div = document.createElement('div');
+    div.className = 'tip';
+    div.textContent = msg;
+    div.style.background = colors[Math.floor(Math.random()*colors.length)];
+
+    document.body.appendChild(div);
+    // 先加入再测量尺寸，根据已放置元素选择不重叠位置
+    const w = div.offsetWidth;
+    const h = div.offsetHeight;
+    const { x, y } = findNonOverlappingPosition(w, h);
+    div.style.left = x + 'px';
+    div.style.top  = y + 'px';
+    placedRects.push({ x, y, w, h });
+
+    // 继续下一条（调整间隔速度）
+    setTimeout(spawn, 200); // 间隔加大：0.7秒一条
+  }
+
+  // 自适应窗口变化，避免新弹窗落到不可见区域（已显示的保留原位）
+  window.addEventListener('resize', ()=>{});
+
+  // 开始
+  spawn();
+</script>
+</body>
+</html>
+
+
